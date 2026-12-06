@@ -22,6 +22,11 @@ make px4_sitl gz_omni_sat                 # single-axis mode, 4 motors + 4 servo
 ```
 
 Open QGroundControl first, or add `HEADLESS=1` to skip the Gazebo window.
+
+Setting up a new machine (macOS, Ubuntu 24.04, or Windows via WSL2) is covered
+step by step in `docs/setup/` of `spacejann/px4_ros2_omni` (private), with
+install scripts. On Ubuntu no environment script is needed: after PX4's
+`Tools/setup/ubuntu.sh`, the `make` commands above work as is.
 From the `pxh>` shell, `commander takeoff` and `commander land` work too.
 
 | make target | Airframe (SYS_AUTOSTART) | Gazebo model | Servos driven |
