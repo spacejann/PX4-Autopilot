@@ -2,6 +2,17 @@
 
 Base: PX4 v1.18.0 (upstream tag), PX4-gazebo-models `bb0b9cf`.
 
+## 2026-12-06: servo model fix
+
+- Bug (found by the ROS 2 offboard work): a tilt joint could overshoot to its ±45 deg limit and stay
+  stuck there for every later command. It happened on ring_3 in SITL and on ring_0 in a standalone test.
+  The cause was the Gazebo JointPositionController in velocity-command mode.
+- Fix: servos now use a torque-limited PID (stall torque 0.49 N m; Kp 1.0, Kd 0.023, Ki 2.0), with
+  the slew rate still capped near 21 rad/s. Servo order, signs and ±45 deg scaling are unchanged.
+- Verified in standalone Gazebo: 16 random 8-servo command sets (with motors stopped, and at 900 rad/s
+  with the base pinned), plus commands beyond the limits and back. Every joint tracked within 0.013 rad,
+  and none stuck.
+
 ## 2026-12-06: DAT model from CAD, single-axis mode, forks, sync tooling
 
 PX4-gazebo-models (`spacejann/PX4-gazebo-models`, branch `omni-dev`, newly forked):

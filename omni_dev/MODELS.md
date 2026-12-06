@@ -128,9 +128,15 @@ sees it as a disturbance.
 | `sphere_i_phi_joint` | ring_i → sphere_i | -y_R | ±45 deg (DAT). Fixed joint in `omni_sat` |
 | `rotor_i_joint` | sphere_i → rotor_i | z of the tilted motor | continuous |
 
-Each tilt joint has a Gazebo `JointPositionController` in velocity-command
-mode: the joint slews to the target at up to the servo's no-load speed. In a
-step test, 1 rad took 48 ms (≈21 rad/s). A `JointStatePublisher` publishes all
+Each tilt joint has a Gazebo `JointPositionController` in force mode: a PID with the
+output limited to the servo stall torque (0.49 N m). Gains: Kp 1.0 N m/rad, Kd 0.023 N m s/rad,
+Ki 2.0 with a ±0.2 N m integrator clamp. Kd is the stall torque divided by the no-load speed, so a
+large step slews at up to about 21 rad/s, like the real servo. The integrator removes the steady
+error from gravity and from motor reaction torque on a tilted rotor. In a step test, eta reached
+45 deg in about 60 ms. In random 8-servo command tests (base pinned, motors at 900 rad/s) every
+joint tracked within 0.01 rad. The first version used velocity-command mode, but a joint could
+overshoot to its limit and stay stuck there, so it was replaced.
+A `JointStatePublisher` publishes all
 tilt angles on `/world/<world>/model/<name>/joint_state`.
 
 ## 7. Rotors
