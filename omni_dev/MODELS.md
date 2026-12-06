@@ -15,7 +15,8 @@ source. Values marked **estimate** are not in the thesis or the CAD files.
 | Thesis sec. 3.3 | Servo SV-1232MG: 23 g, 0.49 N m, 20.94 rad/s |
 | Thesis Fig. 6.8 (wind-tunnel test) | Rotor thrust and torque coefficients |
 | Thesis eq. 4.6, 4.8 | Rotor frames, tilt sign conventions |
-| PX4 `x500_base` model | X500 frame mesh, landing-gear collisions, IMU/mag/baro/GPS sensor blocks |
+| Holybro X500 V2 frame STEP (from Holybro, `meshes/x500v2_frame.stl`) | Frame visual, arm tube length, frame mass distribution and inertia, payload mounting points, collisions |
+| PX4 `x500_base` model | IMU/mag/baro/GPS sensor blocks, propeller mesh |
 
 ## 2. Frames and conventions
 
@@ -55,16 +56,17 @@ Placement on the X500:
 
 | Quantity | Value | Source |
 |---|---|---|
-| Arm tube centreline height above `base_link` | 0.024 m | x500_base model |
-| End of carbon tube (bottom of the clamp bore) from frame centre | 0.255 m | confirmed by Jann (X500 V2 motor centres are at 0.25 m; tube ends ~5 mm further) |
+| Arm tube centreline height above `base_link` | 0.024 m | x500_base model (frame mesh placed so its tube axis lands here) |
+| Arm tube | Ø15.4 mm carbon, 162 mm long | X500 V2 STEP |
+| End of carbon tube (bottom of the clamp bore) from frame centre | 0.229 m | X500 V2 STEP (stock motor mounts removed; the clamp slides onto the bare tube) |
 | Gimbal centre beyond tube end | 0.110 m | CAD (65 - (-45) mm) |
 | Gimbal centre above arm centreline | 0.060 m | CAD (0 - (-60) mm) |
-| **Gimbal centre radius (rotor arm length l)** | **0.365 m** | gives `CA_ROTOR*_PX/PY = ±0.258` |
+| **Gimbal centre radius (rotor arm length l)** | **0.339 m** | gives `CA_ROTOR*_PX/PY = ±0.240` |
 | Gimbal centre height above `base_link` | 0.084 m | |
 | Motor seat above gimbal centre | 0.015 m sphere top + 0.004 m platform (**estimate**, no CAD for Fig 3.2.4) | |
 | Propeller plane above gimbal centre | 0.051 m | |
 
-If the tube is pushed in further or cut shorter, change `arm_end_radius` and
+The earlier estimate of 0.255 m for the tube end (from the stock motor centres at 0.251 m) is replaced by the STEP value. If the clamp on the real vehicle sits further out or in than the bare tube end, change `arm_end_radius` and
 re-run the script. The airframe `CA_ROTOR*_PX/PY` must then be updated to
 `l/√2`. The script prints the value.
 
@@ -92,11 +94,28 @@ printed parts make up what the BOM leaves after servos and hardware:
 Per rotor (75 g propulsion, from the BOM): 2216-920KV motor 62 g on sphere_i,
 and a 10x4.5 propeller 13 g on rotor_i.
 
-Body (`base_link`, 1.906 kg): 1.205 kg hub (frame plates 610 g + battery 500 g
-+ FC 40 g + computer 175 g + comms 30 g + misc 170 g, minus arms and landing
-gear) modelled as a 0.15×0.15×0.07 m box (**estimate**), 4 × 50 g arm tubes
-(**estimate**), 2 × 60 g skids (**estimate**), plus the four clamps and
-servo 1s above.
+Body (`base_link`, 1.906 kg):
+
+| Item | Mass | Where | How |
+|---|---|---|---|
+| X500 V2 frame | 610 g (BOM) | every part at its CAD position | see below |
+| Battery 4S | 500 g | under the battery pad, z = -0.058 m | 0.14×0.045×0.035 m box (**estimate** size) |
+| Flight computer | 175 g | rear platform plate, x = -0.099 m | 0.09×0.06×0.03 m box (**estimate** position) |
+| Flight controller | 40 g | top plate | box (**estimate** position) |
+| Communications | 30 g | top plate, x = -0.05 m | box (**estimate** position) |
+| Misc (ESCs, wiring, power module) | 170 g | between the plates | 0.12×0.12×0.025 m box (**estimate**) |
+| 4 clamps + 4 servo 1 | 380 g | arm ends | as in the gimbal table above |
+
+Frame: `tools/omni_quad/x500_step_to_mesh.py` reads Holybro's STEP and writes
+the visual mesh and `x500v2_frame_parts.json` (volume, centroid and inertia of
+every solid). The stock motor mounts, motors and their screws are dropped
+because the gimbal clamps replace them; the PCB, XT60 and fasteners are kept
+for mass but left out of the visual. Each part gets a density by material
+(carbon 1.55, nylon 1.30, EVA foam 0.12, steel 7.85, aluminium 2.70, PCB 1.90
+g/cm³). That gives 490 g, so every part is scaled by 610/490 to match the BOM
+(the difference is likely glue, cables and denser nylon). The landing gear,
+GPS mast and plates therefore sit where they really are, which moves the body
+CoM 1 cm aft and 8 mm down compared with the old box hub.
 
 ## 5. Inertias
 
@@ -107,15 +126,19 @@ Each link's inertia is the parallel-axis sum of its parts.
 
 | Link | Mass [kg] | CoM (in link frame) [m] | Ixx, Iyy, Izz [kg m²] |
 |---|---|---|---|
-| base_link | 1.9059 | (0, 0, 0.0079) | 0.03460, 0.03313, 0.05145 |
+| base_link | 1.9059 | (-0.0106, 0.0002, -0.0077) | 0.02662, 0.02904, 0.04140 |
 | ring_i | 0.0251 | ≈ gimbal centre | 6.77e-6, 6.78e-6, 9.78e-6 |
 | sphere_i | 0.1017 | (0, 0, 0.0200) above gimbal centre | 3.55e-5, 3.56e-5, 1.15e-5 |
 | rotor_i | 0.013 | 0 | 3.49e-5, 3.49e-5, 6.99e-5 (spin-averaged) |
 
-Whole vehicle at zero tilt: CoM 0.0295 m above `base_link`.
-`Ixx = 0.0761`, `Iyy = 0.0746`, `Izz = 0.1262 kg m²`.
+Whole vehicle at zero tilt: CoM (-0.0082, 0, 0.0175) m from `base_link`.
+`Ixx = 0.0644`, `Iyy = 0.0669`, `Izz = 0.1060 kg m²` (Ixz = -0.0008).
 
-The tilt axes are **0.0545 m above the vehicle CoM**. The thesis model
+The CoM is 8 mm aft of the frame centre, mostly from the flight computer on
+the rear platform and the GPS mast. In hover the rear motors run about 4 %
+higher than the front ones (0.665 vs 0.638).
+
+The tilt axes are **0.0665 m above the vehicle CoM**. The thesis model
 (sec. 4.1) assumes no z offset, so a tilted rotor produces a small extra moment
 in the simulation, as on the real vehicle. An allocator that ignores this
 sees it as a disturbance.
@@ -158,8 +181,10 @@ is about 2.0.
 ## 8. Sensors and collisions
 
 IMU (250 Hz), magnetometer, barometer and GPS are copied unchanged from PX4's
-`x500_base` model, on `base_link`. Collision shapes are the x500 body box and
-landing gear, plus a thin box per propeller. Gimbal parts have visuals only,
+`x500_base` model, on `base_link`. Collision shapes come from the X500 CAD: one box
+for the plate stack (0.144×0.144×0.032 m) and one box per landing skid,
+including the foam feet (bottom 0.207 m below `base_link`), plus a thin box
+per propeller. Gimbal parts have visuals only,
 since `self_collide` is off.
 
 ## 9. Changing the model

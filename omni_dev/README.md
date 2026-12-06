@@ -11,7 +11,7 @@ with Gimballed Rotors* (J. Cristobal, TMU, 2025), built on a Holybro X500 V2.
 | [UPSTREAM_SYNC.md](UPSTREAM_SYNC.md) | How to pull new PX4 releases into the fork without touching upstream |
 | [CHANGELOG.md](CHANGELOG.md) | Every change made on omni-dev, by date and file |
 
-![Vehicle layout](img/omni_dat_layout.png)
+![Vehicle on the X500 V2 frame CAD](img/omni_dat_x500v2.png)
 
 ## Quick start
 
@@ -90,7 +90,8 @@ PX4-gazebo-models (`omni-dev`):
 
 ```
 tools/omni_quad/generate_omni_quad.py   builds both models; all parameters live here
-models/omni_dat/                        model.sdf, model.config, meshes/ (3 CAD STLs)
+tools/omni_quad/x500_step_to_mesh.py    converts Holybro's X500 V2 STEP into the frame mesh + part data
+models/omni_dat/                        model.sdf, model.config, meshes/ (3 gimbal STLs, X500 V2 frame STL + JSON)
 models/omni_sat/                        model.sdf, model.config (uses omni_dat meshes)
 ```
 

@@ -2,6 +2,23 @@
 
 Base: PX4 v1.18.0 (upstream tag), PX4-gazebo-models `bb0b9cf`.
 
+## 2026-12-06: Holybro X500 V2 frame from the manufacturer's STEP
+
+- New `tools/omni_quad/x500_step_to_mesh.py` converts Holybro's X500 V2 STEP into
+  `models/omni_dat/meshes/x500v2_frame.stl` (visual, 78k triangles) and `x500v2_frame_parts.json`
+  (per-part volume, centroid, inertia). Needs `cadquery-ocp` (not needed to run the sim).
+- The frame mesh replaces PX4's generic x500 mesh, with the stock motor mounts removed because the
+  gimbal clamps sit on the bare tube ends.
+- Frame mass and inertia are now summed part by part from the CAD (scaled to the 610 g BOM) instead
+  of a box hub, arm rods and skids. Battery, flight computer, FC, comms and misc sit on the frame
+  parts that carry them.
+- Arm tube end measured at **0.229 m** from the frame centre (was the 0.255 m estimate), so the
+  gimbal centre radius is now 0.339 m and `CA_ROTOR*_PX/PY` is ±0.240 in both airframes.
+- Collisions are the CAD plate stack and landing skids.
+- Results: total 2.465 kg (unchanged), CoM 8 mm aft, Ixx/Iyy/Izz 0.064/0.067/0.106 kg m².
+- Tested: both airframes take off, hold 2.45 m at about 0.65 throttle (rear motors 0.665, front
+  0.638), and land and disarm in headless SITL.
+
 ## 2026-12-06: servo model fix
 
 - Bug (found by the ROS 2 offboard work): a tilt joint could overshoot to its ±45 deg limit and stay
