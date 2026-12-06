@@ -2,6 +2,15 @@
 
 Base: PX4 v1.18.0 (upstream tag), PX4-gazebo-models `bb0b9cf`.
 
+## 2026-12-06: servo 5-8 angle renamed phi -> beta
+
+- Matches the thesis nomenclature: servos 1-4 drive eta, servos 5-8 drive **beta**.
+- Joints renamed `sphere_i_phi_joint` -> `sphere_i_beta_joint` (i = 0..3) in `omni_dat` and `omni_sat`.
+  They appear under these names in `/world/<world>/model/<name>/joint_state`.
+- Unchanged: servo topics `/model/<name>/servo_0..7`, PX4 functions 201-208, signs, limits and
+  dynamics. Only names in the generator, models, airframe comments and docs changed.
+- Entries below this one still say phi.
+
 ## 2026-12-06: Holybro X500 V2 frame from the manufacturer's STEP
 
 - New `tools/omni_quad/x500_step_to_mesh.py` converts Holybro's X500 V2 STEP into

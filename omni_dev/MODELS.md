@@ -26,12 +26,12 @@ source. Values marked **estimate** are not in the thesis or the CAD files.
   `psi = 315, 135, 45, 225 deg` for rotors 1-4, which matches PX4 motor order
   (front-right, rear-left, front-left, rear-right). Rotors 1-2 spin CCW and 3-4 spin CW.
 - Thrust of rotor i in R_i (thesis eq. 4.8):
-  `f = T [-sin(phi), cos(phi) sin(eta), cos(phi) cos(eta)]`
+  `f = T [-sin(beta), cos(beta) sin(eta), cos(beta) cos(eta)]`
   - eta: the ring rotates about the arm (longitudinal) axis.
-  - phi: the sphere rotates about the lateral axis, inside the ring.
-  - Joint axes are `-x_R` (eta) and `-y_R` (phi). With these, a positive servo
+  - beta: the sphere rotates about the lateral axis, inside the ring.
+  - Joint axes are `-x_R` (eta) and `-y_R` (beta). With these, a positive servo
     command gives the thesis' positive angle. The ring is the outer gimbal and
-    carries the sphere, so `f = Rx(-eta) Ry(-phi) z`.
+    carries the sphere, so `f = Rx(-eta) Ry(-beta) z`.
 
 ## 3. Gimbal geometry from the CAD
 
@@ -42,10 +42,10 @@ points outward along the arm, and z is up.
 |---|---|---|---|---|
 | Base clamp (Fig 3.2.1) | `clamp_square_3_v22.stl` | 125.7 cm³ | arm (fixed) | arm bore Ø16 mm on axis x=0, z=-60 mm, bore ends at y=-45 mm. Spherical pocket centre (0, 65, 0) mm, R≈32 mm. Servo-1 pocket y 4..30 mm |
 | Ring (Fig 3.2.2) | `first_dof_2_v8.stl` | 15.9 cm³ | eta joint | outer circle R 31.5 mm centred (0, 29.81, 0); horn boss on its y axis |
-| Sphere (Fig 3.2.3) | `second_dof_v16.stl` | 24.0 cm³ | phi joint | R 21 mm centred (17.5, 0, 0); pivots on its x axis; flat motor seat at z=+15 mm |
+| Sphere (Fig 3.2.3) | `second_dof_v16.stl` | 24.0 cm³ | beta joint | R 21 mm centred (17.5, 0, 0); pivots on its x axis; flat motor seat at z=+15 mm |
 
 The pocket centre was found by fitting circles to slices of the clamp mesh,
-and the ring and sphere centres the same way. The eta and phi axes meet at the
+and the ring and sphere centres the same way. The eta and beta axes meet at the
 pocket centre, which this document calls the **gimbal centre**. In the model
 the ring and the sphere are placed so that their centres land on it.
 `img/gimbal_assembly.png` shows the parts assembled on one arm.
@@ -83,7 +83,7 @@ Per gimbal (160 g from the BOM):
 | Ring | 9.1 g | ring_i | CAD volume × effective density |
 | 2× 606ZZ bearing + 2× horn adaptor | 16 g | ring_i | **estimate** |
 | Sphere | 13.8 g | sphere_i | CAD volume × effective density |
-| Servo 2 (phi) | 23 g | sphere_i | inside the sphere |
+| Servo 2 (beta) | 23 g | sphere_i | inside the sphere |
 | Rotor platform | 2.9 g | sphere_i | **estimate** 5 cm³ |
 
 The effective density of the prints is 0.575 g/cm³. It is set so that the
@@ -148,7 +148,7 @@ sees it as a disturbance.
 | Joint | Parent → child | Axis (model frame) | Limits |
 |---|---|---|---|
 | `ring_i_eta_joint` | base_link → ring_i | -x_R | ±45 deg, 0.49 N m, 20.94 rad/s |
-| `sphere_i_phi_joint` | ring_i → sphere_i | -y_R | ±45 deg (DAT). Fixed joint in `omni_sat` |
+| `sphere_i_beta_joint` | ring_i → sphere_i | -y_R | ±45 deg (DAT). Fixed joint in `omni_sat` |
 | `rotor_i_joint` | sphere_i → rotor_i | z of the tilted motor | continuous |
 
 Each tilt joint has a Gazebo `JointPositionController` in force mode: a PID with the

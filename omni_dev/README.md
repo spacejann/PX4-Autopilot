@@ -31,11 +31,11 @@ From the `pxh>` shell, `commander takeoff` and `commander land` work too.
 
 | make target | Airframe (SYS_AUTOSTART) | Gazebo model | Servos driven |
 |---|---|---|---|
-| `gz_omni_dat` | `22001_gz_omni_dat` | `omni_dat` | 8: eta 1-4, phi 1-4 |
-| `gz_omni_sat` | `22000_gz_omni_sat` | `omni_sat` | 4: eta 1-4 (phi locked at 0) |
+| `gz_omni_dat` | `22001_gz_omni_dat` | `omni_dat` | 8: eta 1-4, beta 1-4 |
+| `gz_omni_sat` | `22000_gz_omni_sat` | `omni_sat` | 4: eta 1-4 (beta locked at 0) |
 
 There is no separate CAD for the single-axis design, so `omni_sat` is the same
-DAT hardware (same parts, same 2.465 kg) with the lateral (phi) axis locked.
+DAT hardware (same parts, same 2.465 kg) with the lateral (beta) axis locked.
 It is a mode of the DAT vehicle, not the original 55 g SAT gimbal.
 
 ### What flies today
@@ -56,7 +56,7 @@ Servo mapping, identical in hardware and simulation:
 | PX4 output | Function | Gazebo topic | Joint | Angle |
 |---|---|---|---|---|
 | Servo 1-4 | 201-204 | `/model/<name>/servo_0..3` | `ring_i_eta_joint` | eta_i, tilt about the arm axis |
-| Servo 5-8 | 205-208 | `/model/<name>/servo_4..7` | `sphere_i_phi_joint` | phi_i, tilt about the lateral axis |
+| Servo 5-8 | 205-208 | `/model/<name>/servo_4..7` | `sphere_i_beta_joint` | beta_i, tilt about the lateral axis |
 
 -1..+1 maps to -45..+45 deg (`SIM_GZ_SV_MINA/MAXA`, same as `CA_SV_TL{i}_MINA/MAXA`
 on the prototype). Positive angles follow thesis eq. 4.8.

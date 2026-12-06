@@ -13,7 +13,7 @@
 # by offboard direct actuator control (ActuatorServos over uXRCE-DDS), or by a
 # custom omnidirectional control allocator.
 #   Servo 1-4 = eta_1..4 (tilt about the arm axis)
-#   Servo 5-8 = phi_1..4 (tilt about the lateral axis)
+#   Servo 5-8 = beta_1..4 (tilt about the lateral axis)
 
 . ${R}etc/init.d/rc.mc_defaults
 
