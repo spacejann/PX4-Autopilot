@@ -103,5 +103,4 @@ python3 Tools/simulation/gz/tools/omni_quad/generate_omni_quad.py
 ## Still open
 
 - Port the omnidirectional control allocator (thesis Ch. 5) into PX4. This changes PX4 code, so it waits for a go-ahead.
-- Confirm `arm_end_radius`, how far the X500 arm tube goes into the clamp (see MODELS.md). It sets the rotor arm length.
 - Rotor platform (Fig 3.2.4) has no CAD yet, so it is modelled as a 4 mm disc.

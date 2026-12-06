@@ -56,7 +56,7 @@ Placement on the X500:
 | Quantity | Value | Source |
 |---|---|---|
 | Arm tube centreline height above `base_link` | 0.024 m | x500_base model |
-| End of carbon tube (bottom of the clamp bore) from frame centre | **0.255 m** | **estimate**: X500 V2 motor centres are at 0.25 m (500 mm wheelbase). Please confirm. |
+| End of carbon tube (bottom of the clamp bore) from frame centre | 0.255 m | confirmed by Jann (X500 V2 motor centres are at 0.25 m; tube ends ~5 mm further) |
 | Gimbal centre beyond tube end | 0.110 m | CAD (65 - (-45) mm) |
 | Gimbal centre above arm centreline | 0.060 m | CAD (0 - (-60) mm) |
 | **Gimbal centre radius (rotor arm length l)** | **0.365 m** | gives `CA_ROTOR*_PX/PY = ±0.258` |

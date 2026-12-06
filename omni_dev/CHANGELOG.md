@@ -18,6 +18,8 @@ PX4-Autopilot (`spacejann/PX4-Autopilot`, branch `omni-dev`):
 - `omni_dev/`: these docs, and `sync_upstream.sh` for merging new PX4 releases.
 - Local clones: the `upstream` push URL is disabled in both repos.
 
+Confirmed by Jann: arm tube end at 0.255 m from the frame centre, and the CAD meshes may be public.
+
 Unchanged from the first version: servo order and signs, ±45 deg scaling, motor mapping (`SIM_GZ_EC_MIN/MAX` 150/1100) and rotor coefficients.
 
 Tested: both airframes take off, hold 2.5 m (throttle 0.65 on all four motors) and land in headless SITL. Servo 2 actuator test on omni_sat gives 45 deg.
