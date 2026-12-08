@@ -2,6 +2,21 @@
 
 Base: PX4 v1.18.0 (upstream tag), PX4-gazebo-models `bb0b9cf`.
 
+## 2026-12-08: EKF2 honours EKF2_MAG_DECL when the geo lookup is off (SITL heading fix)
+
+- Gazebo's magnetometer field at Baylands has a declination of **-19 deg**, the World Magnetic Model
+  (what EKF2 uses by default) says **+12.8 deg**, so the SITL heading started 32 deg off.
+- The intended fix is `param set EKF2_DECL_TYPE 0` + `param set EKF2_MAG_DECL -19`, but upstream
+  v1.18 ignores `EKF2_MAG_DECL` unless bit 1 (save) is set, and bit 1 overwrites it with the WMM
+  value at the first mag update. With type 0 the EKF fused a declination of **0** (heading 20 deg off).
+- `mag_control.cpp`, three places: with bit 0 (geo lookup) clear, `getMagDeclination()`, the fused
+  declination observation and the expected earth field vector now use `EKF2_MAG_DECL`, as the
+  parameter description says. Behaviour with the default `EKF2_DECL_TYPE 3` is unchanged.
+- Tested (omni_dat, Baylands, px4_ros2_omni `scripts/check_sitl_estimator.py`): heading error before
+  take-off 0.0 deg (was +20 with type 0, +32 with the default), PX4 take-off yaw 90.0 deg = truth.
+  In flight a 5-7 deg error still builds up once 3-D mag fusion starts; not investigated yet.
+- The two params are set in the local SITL rootfs only (`build/.../rootfs/parameters.bson`).
+
 ## 2026-12-06: servo 5-8 angle renamed phi -> beta
 
 - Matches the thesis nomenclature: servos 1-4 drive eta, servos 5-8 drive **beta**.

@@ -262,6 +262,12 @@ void Ekf::controlMagFusion(const imuSample &imu_sample)
 							// using previously saved declination
 							fuseDeclination(math::radians(_params.ekf2_mag_decl), R_DECL, update_all_states, update_tilt);
 
+						} else if (!(_params.ekf2_decl_type & GeoDeclinationMask::USE_GEO_DECL)
+							   && PX4_ISFINITE(_params.ekf2_mag_decl)
+							  ) {
+							// omni-dev: geo lookup off -> fuse EKF2_MAG_DECL (see getMagDeclination())
+							fuseDeclination(math::radians(_params.ekf2_mag_decl), R_DECL, update_all_states, update_tilt);
+
 						} else {
 							// if there is no aiding coming from an inertial frame we need to fuse some declination
 							// even if we don't know the value, it's better to fuse 0 than nothing
@@ -623,6 +629,14 @@ float Ekf::getMagDeclination()
 		  ) {
 		// using saved mag declination
 		return math::radians(_params.ekf2_mag_decl);
+
+	} else if (!(_params.ekf2_decl_type & GeoDeclinationMask::USE_GEO_DECL)
+		   && PX4_ISFINITE(_params.ekf2_mag_decl)
+		  ) {
+		// omni-dev: geo lookup off -> always use EKF2_MAG_DECL, as the parameter description says
+		// (upstream v1.18 falls through to 0 here unless the save bit is also set, and the save bit
+		// overwrites EKF2_MAG_DECL with the geo lookup value)
+		return math::radians(_params.ekf2_mag_decl);
 	}
 
 	// otherwise unavailable
@@ -661,7 +675,12 @@ bool Ekf::updateWorldMagneticModel(const double latitude_deg, const double longi
 			_wmm_inclination_rad = inclination_rad;
 			_wmm_field_strength_gauss = strength_gauss;
 
-			_wmm_earth_field_gauss = Dcmf(Eulerf(0, -inclination_rad, declination_rad)) * Vector3f(strength_gauss, 0, 0);
+			// omni-dev: with the geo lookup off, build the expected earth field with EKF2_MAG_DECL too,
+			// otherwise the mag_I states (reset from this vector) pull the heading back to the WMM value
+			const bool use_param_decl = !(_params.ekf2_decl_type & GeoDeclinationMask::USE_GEO_DECL)
+						    && PX4_ISFINITE(_params.ekf2_mag_decl);
+			const float field_declination_rad = use_param_decl ? math::radians(_params.ekf2_mag_decl) : declination_rad;
+			_wmm_earth_field_gauss = Dcmf(Eulerf(0, -inclination_rad, field_declination_rad)) * Vector3f(strength_gauss, 0, 0);
 
 			return true;
 		}
